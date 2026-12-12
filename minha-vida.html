@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para você 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Newsreader:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1230;--paper:#fff3ef;--rose:#ff4f78;--wine:#5a1a45;--muted:#6f5470;
+--head:'Bricolage Grotesque',system-ui,sans-serif;--serif:'Newsreader',Georgia,serif}
+*{box-sizing:border-box;margin:0}
+body{font:18px/1.6 var(--head);color:var(--ink);background:var(--paper);min-height:100vh}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--rose);color:#fff;border:0;border-radius:999px;padding:14px 30px;font-weight:800}
+.btn:hover{background:#d92f5a}
+/* capa */
+#capa{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;background:linear-gradient(170deg,#ffe3e8,#ffc9d4);transition:opacity .8s,visibility .8s}
+#capa.off{opacity:0;visibility:hidden}
+#capa .env{font-size:4.5rem}
+#capa h1{font-size:clamp(2rem,8vw,3.6rem);line-height:1.05;letter-spacing:-.03em;font-weight:800;color:var(--wine)}
+#capa p{font-family:var(--serif);font-size:1.25rem;color:var(--muted)}
+/* conteúdo */
+main{max-width:640px;margin:0 auto;padding:0 22px 80px}
+section{padding:64px 0 8px;text-align:center}
+h2{font-size:clamp(1.6rem,5vw,2.2rem);letter-spacing:-.03em;font-weight:800;color:var(--wine);margin-bottom:22px}
+/* contador */
+.clock{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.clock div{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px 4px;box-shadow:4px 4px 0 var(--ink);font-size:.85rem;color:var(--muted)}
+.clock b{display:block;font-size:2.2rem;line-height:1.1;color:var(--rose);font-variant-numeric:tabular-nums}
+/* álbum */
+.album{position:relative}
+.foto{aspect-ratio:4/5;border-radius:20px;border:2px solid var(--ink);background:#fff center/cover no-repeat;box-shadow:6px 6px 0 var(--ink);display:grid;place-items:end center;overflow:hidden}
+.foto.vazia{background:linear-gradient(160deg,#ffd6de,#ff9fb4);place-items:center;font-size:4rem}
+.foto span{width:100%;padding:36px 16px 14px;color:#fff;font-family:var(--serif);font-style:italic;font-size:1.15rem;background:linear-gradient(transparent,rgba(43,18,48,.75))}
+.foto.vazia span{background:none;position:absolute;bottom:0}
+.nav{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:22px}
+.nav button{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:1.2rem}
+.nav button:hover{background:var(--ink);color:#fff}
+#pos{font-size:.9rem;color:var(--muted);min-width:56px}
+/* carta */
+.carta{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:32px 26px;text-align:left;font:1.3rem/1.65 var(--serif);box-shadow:6px 6px 0 var(--ink);white-space:pre-line}
+.carta .ass{display:block;margin-top:22px;font:800 1.1rem var(--head);color:var(--rose);white-space:normal}
+/* música */
+#musica{position:fixed;right:16px;bottom:16px;z-index:5;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:1.3rem;box-shadow:3px 3px 0 var(--ink)}
+.spotify{margin-top:22px}.spotify iframe{width:100%;border:0;border-radius:14px}
+/* corações */
+.h{position:fixed;top:-30px;z-index:1;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(40deg);opacity:.2}}
+.rev{opacity:0;transform:translateY(16px);transition:.8s}.rev.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.h{display:none}.rev{opacity:1;transform:none;transition:none}#capa{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="capa">
+  <div class="env" aria-hidden="true">💌</div>
+  <h1 id="tituloCapa"></h1>
+  <p>Fiz uma coisa pra você. Abre com calma.</p>
+  <button class="btn" id="abrir">Abrir</button>
+</div>
+
+<main>
+  <section class="rev">
+    <h2 id="tituloTempo"></h2>
+    <div class="clock">
+      <div><b id="a">0</b>anos</div><div><b id="m">0</b>meses</div><div><b id="d">0</b>dias</div>
+      <div><b id="h">0</b>horas</div><div><b id="i">0</b>minutos</div><div><b id="s">0</b>segundos</div>
+    </div>
+  </section>
+
+  <section class="rev">
+    <h2>Nossos momentos</h2>
+    <div class="album">
+      <div class="foto" id="foto" role="img"><span id="legenda"></span></div>
+      <div class="nav">
+        <button id="ant" aria-label="Foto anterior">‹</button>
+        <span id="pos"></span>
+        <button id="prox" aria-label="Próxima foto">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rev">
+    <h2>Uma carta pra você</h2>
+    <div class="carta"><span id="texto"></span><span class="ass" id="ass"></span></div>
+    <div class="spotify" id="spotify"></div>
+  </section>
+</main>
+
+<button id="musica" aria-label="Tocar ou pausar música" hidden>♪</button>
+<audio id="audio" loop></audio>
+
+<script>
+/* ============ EDITE AQUI ============ */
+const CONFIG = {
+  de: "Ygor",
+  para: "Thayna",
+  inicio: "2026-12-05",            // data em que tudo começou (AAAA-MM-DD)
+  musica: "/root/music/Aperta Start - Delacruz & Lukinhas.mp3",                      // ex.: "musica.mp3" (arquivo na mesma pasta)
+  spotify: "https://open.spotify.com/track/5IU0jWsdGzFg6Gi9QBGznk?si=7f5af968f2354575",                     // opcional: link de embed, ex.: "https://open.spotify.com/embed/track/ID"
+  fotos: [                         // src: "fotos/01.jpg" — deixe vazio para ver o espaço reservado
+    { src: "", legenda: "O dia em que tudo começou" },
+    { src: "", legenda: "Nossa primeira viagem" },
+    { src: "", legenda: "Meu lugar favorito é do seu lado" }
+  ],
+  carta: `Meu amor,
+
+Eu queria te dizer que desde aquele dia tudo ficou mais leve.
+Obrigado por cada risada, cada abraço e cada dia ao seu lado.
+
+te adoro minha MM ❤️`,
+};
+/* ================================== */
+
+const $ = id => document.getElementById(id);
+$('tituloCapa').textContent = `${CONFIG.para}, isso é pra você`;
+$('tituloTempo').textContent = `${CONFIG.de} & ${CONFIG.para}, juntos há`;
+$('texto').textContent = CONFIG.carta;
+$('ass').textContent = `Com amor, ${CONFIG.de} ♥`;
+document.title = `Para ${CONFIG.para} 💌`;
+
+/* contador */
+function tick(){
+  const s = new Date(CONFIG.inicio + 'T00:00:00'), n = new Date();
+  if (isNaN(s) || s > n) return;
+  let y = n.getFullYear()-s.getFullYear(), m = n.getMonth()-s.getMonth(), dd = n.getDate()-s.getDate();
+  if (dd < 0){ m--; dd += new Date(n.getFullYear(), n.getMonth(), 0).getDate(); }
+  if (m < 0){ y--; m += 12; }
+  $('a').textContent = y; $('m').textContent = m; $('d').textContent = dd;
+  $('h').textContent = n.getHours(); $('i').textContent = n.getMinutes(); $('s').textContent = n.getSeconds();
+}
+tick(); setInterval(tick, 1000);
+
+/* álbum */
+let k = 0;
+function foto(){
+  const f = CONFIG.fotos[k], el = $('foto');
+  if (f.src){ el.className = 'foto'; el.style.backgroundImage = `url("${f.src}")`; el.textContent = ''; }
+  else { el.className = 'foto vazia'; el.style.backgroundImage = 'none'; el.textContent = '📷'; }
+  const sp = document.createElement('span'); sp.id = 'legenda'; sp.textContent = f.legenda || '';
+  el.appendChild(sp); el.setAttribute('aria-label', f.legenda || 'Foto');
+  $('pos').textContent = `${k+1} / ${CONFIG.fotos.length}`;
+}
+const n = () => CONFIG.fotos.length;
+$('prox').onclick = () => { k = (k+1) % n(); foto(); };
+$('ant').onclick = () => { k = (k-1+n()) % n(); foto(); };
+let x0 = null;
+$('foto').addEventListener('touchstart', e => x0 = e.touches[0].clientX, {passive:true});
+$('foto').addEventListener('touchend', e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 40) (dx < 0 ? $('prox') : $('ant')).click();
+  x0 = null;
+});
+foto();
+
+/* música */
+const audio = $('audio');
+if (CONFIG.musica){ audio.src = CONFIG.musica; $('musica').hidden = false; }
+if (CONFIG.spotify){
+  const f = document.createElement('iframe');
+  f.src = CONFIG.spotify; f.height = 152; f.loading = 'lazy'; f.allow = 'encrypted-media';
+  f.title = 'Música de vocês'; $('spotify').appendChild(f);
+}
+$('musica').onclick = () => audio.paused ? audio.play() : audio.pause();
+
+/* abrir */
+$('abrir').onclick = () => {
+  $('capa').classList.add('off');
+  if (CONFIG.musica) audio.play().catch(() => {});
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(coracao, 700);
+};
+function coracao(){
+  const h = document.createElement('div');
+  h.className = 'h'; h.textContent = ['💗','💖','🌹','💕'][Math.random()*4|0];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.fontSize = (14 + Math.random()*16) + 'px';
+  h.style.animationDuration = (6 + Math.random()*5) + 's';
+  document.body.appendChild(h); setTimeout(() => h.remove(), 11000);
+}
+
+/* revelar ao rolar */
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), {threshold:.15});
+document.querySelectorAll('.rev').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
