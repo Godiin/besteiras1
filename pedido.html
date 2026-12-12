@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uma Pergunta Importante ❤️</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #ffe6e6;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            overflow: hidden;
+        }
+        h1 { color: #d63384; }
+        .botoes { margin-top: 20px; }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: 0.2s;
+        }
+        #sim { background-color: #28a745; color: white; }
+        #nao { background-color: #dc3545; color: white; position: absolute; }
+    </style>
+</head>
+<body>
+    <h1>Você me ama muito e quer sair amanhã? ❤️</h1>
+    <div class="botoes">
+        <button id="sim" onclick="aceitou()">Sim!</button>
+        <button id="nao" onmouseover="fugir()" ontouchstart="fugir()">Não</button>
+    </div>
+
+    <script>
+        function aceitou() {
+            alert("Sabia! Te amo muito! ❤️🥰");
+        }
+        function fugir() {
+            const btnNao = document.getElementById("nao");
+            const largura = window.innerWidth - btnNao.offsetWidth;
+            const altura = window.innerHeight - btnNao.offsetHeight;
+            
+            btnNao.style.left = Math.random() * largura + "px";
+            btnNao.style.top = Math.random() * altura + "px";
+        }
+    </script>
+</body>
+</html>
